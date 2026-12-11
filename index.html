@@ -101,10 +101,7 @@ svg.i .ac{stroke:var(--ac,var(--orange))}
 .field input,.field select{width:100%;border:1.5px solid var(--line);border-radius:18px;background:#fff;padding:16px;font-weight:600;outline:none;transition:border-color .2s,box-shadow .2s}
 .field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 4px #3FD8D426}
 .hidden{display:none!important}
-.mb{position:fixed;inset:0;background:rgba(20,20,20,calc(.42*var(--bo,1)));z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fade .35s both;transition:--bo .4s var(--e)}
-.modal{background:var(--bg);width:min(520px,100%);border-radius:32px 32px 0 0;padding:10px 20px calc(26px + env(safe-area-inset-bottom));max-height:90dvh;overflow:auto;animation:up .42s cubic-bezier(.2,.9,.25,1) both;--ac:var(--orange);box-shadow:0 90px 0 0 var(--bg)}
 .grab{height:30px;display:flex;justify-content:center;align-items:flex-start;padding-top:2px;touch-action:none;cursor:grab}.grab:after{content:"";width:42px;height:4px;border-radius:4px;background:#D4D4CC}
-.mb.closing{animation:fadeo .3s both}.mb.closing .modal{animation:down .3s cubic-bezier(.5,0,.9,.4) both}
 @keyframes fade{from{opacity:0}}@keyframes fadeo{to{opacity:0}}@keyframes up{from{transform:translateY(100%)}}@keyframes down{to{transform:translateY(100%)}}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.mh h3{margin:0;font-size:21px;font-weight:800;letter-spacing:-.7px}
 .close{border:0;background:#fff;border-radius:50%;width:40px;height:40px;font-weight:800}
@@ -451,6 +448,108 @@ addEventListener('DOMContentLoaded',()=>{
  new MutationObserver(()=>{document.body.classList.contains('mo')?lenis.stop():lenis.start()}).observe(document.body,{attributes:true,attributeFilter:['class']});
 });
 </script>
+<style id="cm-css">
+/* ===== Card modal (v5) ===== */
+@property --h1{syntax:'<color>';inherits:true;initial-value:#FFA14D}
+@property --h2{syntax:'<color>';inherits:true;initial-value:#FF8500}
+.mb{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100%);z-index:30;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(20,20,20,calc(.5*var(--bo,1)));animation:fade .3s both;transition:--bo .4s var(--e)}
+.modal{--ac:var(--orange);position:relative;width:min(404px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--bg);border-radius:34px;overflow:hidden;box-shadow:0 44px 80px -30px rgba(8,18,18,.6),inset 0 0 0 1px rgba(255,255,255,.7);animation:cmIn .5s cubic-bezier(.2,.9,.25,1.04) both}
+.mb.closing{animation:fadeo .28s both}
+.mb.closing .modal{animation:cmOut .26s cubic-bezier(.5,0,.9,.4) both}
+@keyframes cmIn{from{opacity:0;transform:translateY(34px) scale(.9)}}
+@keyframes cmOut{to{opacity:0;transform:translateY(16px) scale(.94)}}
+@keyframes cmCard{from{opacity:0;transform:translateY(-14px) rotate(-2.4deg) scale(.95)}}
+@keyframes cmSheen{to{transform:translateX(130%)}}
+@keyframes cmCoin{from{opacity:0;transform:translateY(-26px)}}
+.cm-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 20px 22px;scrollbar-width:none}
+.cm-body::-webkit-scrollbar{display:none}
+.cm-body>.field:first-child,.cm-body>.sub:first-child{margin-top:10px}
+
+/* hero kartu */
+.cm-hero{position:relative;flex:none;margin:10px 10px 6px;padding:16px 16px 18px 20px;border-radius:26px;overflow:hidden;isolation:isolate;color:var(--ink);background:linear-gradient(135deg,var(--h1),var(--h2));transition:--h1 .5s,--h2 .5s;animation:cmCard .8s .06s var(--spring) backwards;--h1:var(--teal-s);--h2:#fff;box-shadow:inset 0 0 0 1.5px rgba(20,20,20,.08)}
+.cm-hero:before{content:"";position:absolute;z-index:-1;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.3);right:-96px;top:-130px}
+.cm-sheen{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.55) 50%,transparent 64%);transform:translateX(-130%);animation:cmSheen 1.2s .5s ease-out both}
+.cm-hero>*:not(.cm-sheen){position:relative;z-index:1}
+.hx-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.hx-top h3{margin:0;font-size:21px;font-weight:800;letter-spacing:-.7px;line-height:1.15}
+.hx-eyebrow{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+.cm-hero .close{flex:none;width:36px;height:36px;display:grid;place-items:center;background:rgba(255,255,255,.62);box-shadow:0 0 0 1px rgba(20,20,20,.06);color:inherit}
+.hx-big{margin-top:16px}.hx-big small{display:block;font-size:12.5px;font-weight:700;opacity:.7}.hx-big b{display:block;font-size:30px;font-weight:800;letter-spacing:-1.1px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-kb .cm-hero{padding-top:12px;padding-bottom:12px}.cm-kb .hx-eyebrow,.cm-kb .hx-mid,.cm-kb .hx-big,.cm-kb .hx-bar,.cm-kb .hx-fan,.cm-kb .hx-pig,.cm-kb .hx-sync,.cm-kb .hx-prof,.cm-kb .hx-brand{display:none}.cm-kb .hx-bot{margin-top:8px}.cm-kb .h-tx,.cm-kb .h-accs{min-height:0}
+
+/* 1. transaksi: kartu pembayaran */
+.h-tx{--h1:var(--orange-l);--h2:var(--orange);min-height:184px;display:flex;flex-direction:column;justify-content:space-between}
+.h-tx[data-t=income]{--h1:var(--mint);--h2:var(--teal)}
+.h-tx[data-t=transfer]{--h1:#2d343b;--h2:#101312;color:#fff}
+.hx-mid{display:flex;align-items:center;gap:12px;margin:12px 0 10px}.hx-mid .nfc{opacity:.7}
+.hx-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.hx-l{min-width:0;flex:1}.hx-l small{display:block;font-size:11.5px;font-weight:700;opacity:.65}
+.hx-amt{display:block;font-size:27px;font-weight:800;letter-spacing:-1px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx-pill{max-width:58%;min-width:0;padding:7px 11px;border-radius:16px;background:rgba(255,255,255,.55);text-align:right}.h-tx[data-t=transfer] .hx-pill{background:rgba(255,255,255,.14)}
+.hx-pill b{display:block;font-size:12.5px;font-weight:800}.hx-pill small{display:block;font-size:11px;font-weight:700;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-tx[data-t=transfer] .close{background:rgba(255,255,255,.16)}
+.cm-tx[data-t=income] .primary{background:linear-gradient(135deg,var(--teal),var(--mint))}
+.cm-tx[data-t=expense] .primary{background:linear-gradient(135deg,var(--orange-l),var(--orange));box-shadow:0 12px 22px -14px color-mix(in srgb,var(--orange) 85%,#000)}
+.cm-tx[data-t=transfer] .primary{background:#141414;color:#fff;box-shadow:0 12px 22px -14px #000}
+.cm-tx[data-t=expense] .field input:focus,.cm-tx[data-t=expense] .field select:focus{border-color:var(--orange);box-shadow:0 0 0 4px color-mix(in srgb,var(--orange) 20%,transparent)}
+
+/* 2. anggaran: kartu pengelolaan budget */
+.h-budget{--h1:color-mix(in srgb,var(--teal) 34%,#fff);--h2:color-mix(in srgb,var(--mint) 16%,#fff)}
+.hx-bar{display:flex;gap:4px;height:12px;border-radius:99px;overflow:hidden;margin-top:14px;background:rgba(20,20,20,.07)}.hx-bar i{display:block;min-width:6px;border-radius:99px;transition:flex .45s var(--e)}
+
+/* 3. tabungan: kartu celengan */
+.h-savings{--h1:color-mix(in srgb,var(--lime) 85%,#fff);--h2:color-mix(in srgb,var(--mint) 38%,#fff)}
+.h-savings .hx-big{max-width:58%}.hx-pig{position:absolute!important;right:10px;bottom:8px;width:112px;height:auto}.hx-pig .coin{animation:cmCoin .9s .45s var(--spring) backwards}
+.cm-savings .primary{background:linear-gradient(135deg,var(--lime),color-mix(in srgb,var(--lime) 55%,var(--mint)));box-shadow:0 12px 22px -14px color-mix(in srgb,var(--lime) 80%,#000)}
+
+/* 4. rekening (daftar): tumpukan kartu bank */
+.h-accs{--h1:var(--mint);--h2:color-mix(in srgb,var(--teal) 65%,#fff);min-height:136px}.h-accs .hx-big{max-width:56%}
+.hx-fan{position:absolute!important;right:16px;bottom:14px;width:112px;height:74px}
+.hx-fan i{position:absolute;bottom:var(--y);left:var(--x);width:70px;height:46px;border-radius:12px;transform:rotate(var(--r));transform-origin:50% 100%;box-shadow:inset 0 0 0 1.5px rgba(20,20,20,.14),0 8px 14px -8px rgba(20,20,20,.4)}
+.hx-fan i:after{content:"";position:absolute;left:8px;top:9px;width:14px;height:10px;border-radius:3px;background:linear-gradient(135deg,#F5DE96,#C9A54B)}
+
+/* 5. rekening (form): kartu bank besar */
+.h-acct{background:none;box-shadow:none;margin:8px 10px 0;padding:10px 6px 2px 10px;animation:none}.h-acct:before,.h-acct .cm-sheen{display:none}
+.h-acct .close{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+.cm-acct .pv{aspect-ratio:1.62;border-radius:26px;margin:4px 0 10px;padding:18px 20px;box-shadow:0 26px 36px -26px rgba(20,20,20,.65),inset 0 0 0 1.5px rgba(20,20,20,.1)}
+.pv:before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.34);right:-90px;top:-120px;pointer-events:none}
+.pv:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(118deg,rgba(20,20,20,.035) 0 2px,transparent 2px 9px)}
+.cm-acct .pv .chip{top:18px;left:20px;width:44px;height:32px;z-index:1}
+.pv b,.pv small{position:relative;z-index:1}.cm-acct .pv b{font-size:19px}
+.pv-nfc{position:absolute;top:18px;right:18px;opacity:.6;z-index:1}.pv-no{position:absolute;left:20px;top:50%;margin-top:-4px;font-weight:800;letter-spacing:.2em;font-size:15px;opacity:.45;z-index:1}.pv-brand{position:absolute;right:20px;bottom:18px;font-style:normal;font-size:12px;font-weight:800;opacity:.5;z-index:1}
+
+/* 6. sinkron saldo: buku tabungan */
+.h-sync{--h1:var(--peach);--h2:color-mix(in srgb,var(--peach) 35%,#fff);outline:2px dashed rgba(20,20,20,.16);outline-offset:-7px}.h-sync .hx-big{max-width:62%}
+.hx-sync{position:absolute!important;right:18px;bottom:18px;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1.5px rgba(20,20,20,.08)}
+.cm-sync .primary{background:linear-gradient(135deg,var(--orange-l),var(--orange));box-shadow:0 12px 22px -14px color-mix(in srgb,var(--orange) 85%,#000)}
+
+/* 7. rincian saldo: kartu premium gelap */
+.h-bal{background:radial-gradient(circle at 92% 4%,color-mix(in srgb,var(--teal) 50%,transparent),transparent 48%),radial-gradient(circle at 0% 118%,color-mix(in srgb,var(--orange) 34%,transparent),transparent 46%),linear-gradient(145deg,#232c2a,#0e1413);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1)}
+.h-bal:before{background:rgba(255,255,255,.05)}.h-bal .close{background:rgba(255,255,255,.16)}
+.h-bal .bsum{margin-top:16px}.h-bal .bsum small{opacity:.7}.h-bal .bsum b{margin:4px 0 2px;font-size:32px}
+.hx-brand{position:absolute!important;right:18px;bottom:16px;font-size:12px;font-weight:800;opacity:.5}
+.cm-bal .primary{background:#141414;color:#fff;box-shadow:0 12px 22px -14px #000}
+
+/* 8. pengaturan: kartu member */
+.h-settings{--h1:color-mix(in srgb,var(--peach) 75%,#fff);--h2:#fff}
+.hx-prof{display:flex;align-items:center;gap:12px;margin-top:16px}.hx-av{flex:none;width:54px;height:54px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font-size:23px;font-weight:800;box-shadow:inset 0 0 0 2px #141414}
+.hx-prof div{min-width:0}.hx-prof b{display:block;font-size:19px;font-weight:800;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hx-prof small{display:block;font-size:12.5px;font-weight:700;opacity:.6;margin-top:2px}
+.hx-th{margin-left:auto;flex:none;font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.75);border-radius:99px;padding:6px 10px}
+
+/* picker pilihan: kartu terpusat */
+.pkb{align-items:center;padding:16px 14px;background:rgba(20,20,20,.5)}
+.pks{position:relative;width:min(360px,100%);border-radius:30px;padding:18px 16px 16px;max-height:min(72dvh,560px);box-shadow:0 44px 80px -30px rgba(8,18,18,.6),inset 0 0 0 1px rgba(255,255,255,.7);animation:cmIn .42s cubic-bezier(.2,.9,.25,1.04) both}
+.pks .grab{display:none}.pks h4{display:flex;align-items:center;gap:8px;margin:0 4px 6px}.pks h4:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
+.pkb.closing .pks{animation:cmOut .2s ease-in both}
+
+/* kartu rekening layar penuh (.av) ikut bahasa visual yang sama */
+.dc{background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,0) 55%),var(--c)}
+/* tombol simpan selalu terlihat di form panjang */
+.cm-tx .primary,.cm-budget .primary{position:sticky;bottom:0;z-index:3;margin-top:14px;box-shadow:0 0 0 10px var(--bg),0 -6px 14px 10px var(--bg)}
+.cm-tx[data-t=transfer] .primary{box-shadow:0 0 0 10px var(--bg),0 -6px 14px 10px var(--bg)}
+.seg button{white-space:nowrap}
+.cm-body .field .seg{display:flex;background:#EFEFEA;border-radius:18px;padding:4px;gap:4px}.cm-body .field .seg button{flex:1;padding:12px 8px;font-size:14px;font-weight:800;border-radius:14px;color:var(--muted)}.cm-body .field .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+@media(prefers-reduced-motion:reduce){.modal,.cm-hero,.cm-sheen,.pks,.hx-pig .coin{animation:none!important}}
+</style>
 </head>
 <body class="sp"><div class="ob" id="ob" role="dialog" aria-label="Selamat datang"><div class="ob-art" id="oba"></div><h1><span><i style="--d:.45s">Wah Rizy</i></span><span><i style="--d:.58s">lagi nih.</i></span></h1><p>Catat pemasukan, pengeluaran, dan tabunganmu di satu tempat.</p><button class="go" id="go">Ayo Hitung</button></div><div class="app" id="view"></div><nav class="nav" id="nav"><span class="ind" id="ind"></span></nav><div id="modalroot"></div>
 <script>
@@ -487,6 +586,7 @@ function addCat(){let n=document.getElementById('newcat').value.trim();if(!n)ret
 function delCat(i){let k=Object.keys(state.budgets)[i];if(Object.keys(state.budgets).length<2)return toast('Minimal harus ada satu kategori.',1);if(!confirm(tr('Hapus kategori ini? Transaksi lama tetap tersimpan.')))return;syncBud();delete state.budgets[k];save();render();editBudget()}
 function importData(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.accounts)||!d.accounts.length||!Array.isArray(d.tx)||typeof d.budgets!=='object')throw 0;if(!confirm(tr('Ganti semua data sekarang dengan isi cadangan ini?')))return;state=Object.assign(fresh(),d);save();closeModal();render();toast('Data berhasil dipulihkan.')}catch(e){toast('File cadangan tidak valid.',1)}};r.readAsText(f);inp.value=''}
 function exportCSV(){let q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',J={income:'Pemasukan',expense:'Pengeluaran',transfer:'Transfer',adjust:'Penyesuaian saldo'},rows=[['Tanggal','Jenis','Kategori','Rekening','Ke rekening','Jumlah','Catatan'].map(tr)].concat(state.tx.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,tr(J[t.type]||t.type),tr(t.category||''),t.accountName||'',t.type==='transfer'?((state.accounts.find(a=>a.id===t.to)||{}).name||''):'',t.amount,t.note||'']));let b=new Blob(['sep=;\n'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rizyflow-transaksi.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+Object.assign(EN,{"Kartu transaksi":"Transaction card","Anggaran bulanan":"Monthly budget","Tabungan virtual":"Virtual savings","Kartu rekening":"Account card","Sinkron saldo":"Balance sync","Ringkasan saldo":"Balance overview","Profil & preferensi":"Profile & preferences","Nominal":"Amount","Total budget per bulan":"Total monthly budget","Total target":"Total target","Total di RizyFlow":"Total in RizyFlow","Member RizyFlow":"RizyFlow member","Uang masuk":"Income","Uang keluar":"Expense"});
 Object.assign(EN,{"Markas uangmu":"Your money HQ","Tambah rekening":"Add account","Misalnya: GoPay, SeaBank, Tunai":"e.g. GoPay, SeaBank, Cash","Saldo awal":"Starting balance","Rekening ditambahkan.":"Account added.","Rekening utama tidak bisa dihapus.":"Main accounts can’t be deleted.","Nama rekening sudah dipakai.":"That account name is already in use."});
 RX.push([/^\+ (\d+) lainnya$/,'+ $1 more'],[/^(\d+) transaksi (tersimpan|terbaca)$/,(m,n,s)=>n+' transactions '+(s==='tersimpan'?'saved':'read')]);Object.assign(EN,{"Baca":"Read","Simpan semua":"Save all","Simpan transaksi":"Save transaction","AI sedang membaca…":"AI is reading…"});
 Object.assign(EN,{"Geser kartu ke bawah untuk menutup":"Drag the card down to close","Ubah":"Edit","Belum ada transaksi di rekening ini.":"No transactions in this account yet.","Rekening":"Account"});
@@ -515,7 +615,7 @@ function accBg(a,i){if(a.color&&ACOL[a.color])return ACOL[a.color][1];if(i==null
 function swatch(cur){return `<div class="sw">${Object.entries(ACOL).map(([k,[n,c]])=>`<button type="button" data-c="${k}" class="${k===cur?'on':''}" style="background:${c}" aria-label="${n}" onclick="pickCol(this)"></button>`).join('')}</div>`}
 function pickCol(b){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));let p=document.getElementById('accpv');if(p){p.style.background=b.style.background;if(!RM())p.animate([{transform:'scale(.94)'},{transform:'none'}],{duration:SP1.d,easing:SP1.e})}}
 const selCol=()=>{let b=document.querySelector('.sw .on');return b?b.dataset.c:null};
-function accForm(a,isNew){let c=a?(a.color||Object.keys(ACOL).find(k=>ACOL[k][1]===accBg(a))):'lav';return `<div class="pv" id="accpv" style="background:${a?accBg(a):ACOL.lav[1]}"><i class="chip"></i><b id="pvn">${esc(a?a.name:'')}</b><small>${a?(hideBalance?'Rp ••••••':rupiah(a.balance)):'Rp 0'}</small></div><div class="field"><label>Nama rekening</label><input id="nacc" maxlength="24" value="${a?esc(a.name):''}" placeholder="Misalnya: GoPay, SeaBank, Tunai" oninput="document.getElementById('pvn').textContent=this.value"></div><div class="field"><label>Warna kartu</label>${swatch(c)}</div><div class="field"><label>${isNew?'Saldo awal':'Saldo saat ini'}</label><input id="nbal" inputmode="numeric" placeholder="0" value="${a?nf(a.balance):''}" oninput="fmtAmt(this);document.querySelector('#accpv small').textContent='Rp '+(this.value||'0')"></div>`}
+function accForm(a,isNew){let c=a?(a.color||Object.keys(ACOL).find(k=>ACOL[k][1]===accBg(a))):'lav';return `<div class="pv" id="accpv" style="background:${a?accBg(a):ACOL.lav[1]}"><i class="chip"></i><span class="pv-nfc"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M16 3.5a12 12 0 0 1 0 17"/></svg></span><span class="pv-no">•••• •••• ••••</span><b id="pvn">${esc(a?a.name:'')}</b><small>${a?(hideBalance?'Rp ••••••':rupiah(a.balance)):'Rp 0'}</small><em class="pv-brand">RizyFlow</em></div><div class="field"><label>Nama rekening</label><input id="nacc" maxlength="24" value="${a?esc(a.name):''}" placeholder="Misalnya: GoPay, SeaBank, Tunai" oninput="document.getElementById('pvn').textContent=this.value"></div><div class="field"><label>Warna kartu</label>${swatch(c)}</div><div class="field"><label>${isNew?'Saldo awal':'Saldo saat ini'}</label><input id="nbal" inputmode="numeric" placeholder="0" value="${a?nf(a.balance):''}" oninput="fmtAmt(this);document.querySelector('#accpv small').textContent='Rp '+(this.value||'0')"></div>`}
 function editAccounts(){modal('Kelola rekening',`<p class="sub">Ketuk rekening untuk ubah nama, warna, atau saldo.</p>${state.accounts.map((a,i)=>`<button class="arow" onclick="editAcc('${a.id}')"><i style="background:${accBg(a,i)}"></i><span><b>${esc(a.name)}</b><small>${hideBalance?'Rp ••••••':rupiah(a.balance)}</small></span><em>›</em></button>`).join('')}<div class="field"><button class="secondary" onclick="addAccModal()">＋ Tambah rekening</button></div>`)}
 function editAcc(id){let a=state.accounts.find(x=>x.id===id);if(!a)return;modal('Ubah rekening',`${accForm(a)}<p class="sub">Selisih saldo dicatat otomatis sebagai penyesuaian.</p><button class="primary" onclick="saveAcc('${id}')">Simpan</button>${MAIN.includes(id)?'':`<div class="field"><button class="secondary" style="color:var(--neg);background:#fdeceb" onclick="delAcc('${id}')">Hapus rekening</button></div>`}`)}
 function saveAcc(id){let a=state.accounts.find(x=>x.id===id),n=document.getElementById('nacc').value.trim();if(!n)return shake('nacc');if(state.accounts.some(x=>x!==a&&x.name.toLowerCase()===n.toLowerCase())){shake('nacc');return toast('Nama rekening sudah dipakai.',1)}a.name=n;a.color=selCol()||a.color;state.tx.forEach(t=>{if(t.account===id)t.accountName=n});let v=+document.getElementById('nbal').value.replace(/\D/g,'')||0,d=v-a.balance;if(d){state.tx.push({id:Date.now(),type:'adjust',amount:d,account:id,accountName:n,category:'Penyesuaian saldo',date:ymd(new Date()),note:''});a.balance=v}save();closeModal();render();toast('Rekening diperbarui.')}
@@ -687,7 +787,37 @@ function reports(){let m=monthTx(rm),inc=sum(m,t=>t.type==='income'),out=sum(m,t
 ${sixMonths()}${repCats(by,out)}
 <section class="sec"><div class="sh"><h3>Saldo rekening</h3></div><div class="list">${state.accounts.map(a=>`<div class="row"><span>${esc(a.name)}</span><b${D(a.balance)}>${rupiah(a.balance)}</b></div>`).join('')}</div></section></div>`}
 /* modal & form: logika asli dipertahankan */
-function modal(title,body){document.getElementById('modalroot').innerHTML=`<div class="mb" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="grab"></div><div class="mh"><h3>${title}</h3><button class="close" aria-label="Tutup" onclick="closeModal()">✕</button></div>${body}</div></div>`;document.querySelectorAll('.modal .field,.modal .primary,.modal .secondary,.modal .card').forEach((e,i)=>e.style.setProperty('--i',i));document.documentElement.style.setProperty('--sy',scrollY+'px');document.body.classList.add('mo');dragSheet()}
+const CMK={'Tambah transaksi':'tx','Edit transaksi':'tx','Atur budget & kategori':'budget','Kelola rekening':'accs','Ubah rekening':'acct','Tambah rekening':'acct','Sesuaikan saldo':'sync','Rincian saldo':'bal','Target tabungan virtual':'savings','Pengaturan':'settings'};
+const CME={tx:'Kartu transaksi',budget:'Anggaran bulanan',savings:'Tabungan virtual',accs:'Rekening',acct:'Kartu rekening',sync:'Sinkron saldo',bal:'Ringkasan saldo',settings:'Profil &amp; preferensi'};
+const CMP=['var(--orange)','var(--teal)','var(--lime)','var(--lav)','var(--peri)','var(--mint)','var(--peach)'];
+const CM_NFC='<svg class="nfc" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M16 3.5a12 12 0 0 1 0 17"/></svg>';
+const CM_X='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const CM_PIG='<svg class="hx-pig" viewBox="0 0 120 96" aria-hidden="true" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><g class="coin"><circle cx="58" cy="13" r="10" style="fill:var(--orange)"/><path d="M58 8v10" fill="none"/></g><path d="M22 52c-9-1-12-11-5-15" fill="none"/><ellipse cx="56" cy="56" rx="38" ry="27" style="fill:var(--peach)"/><path d="M38 33l4-14 15 11z" style="fill:var(--peach)"/><rect x="86" y="48" width="19" height="16" rx="7" style="fill:#FFB27A"/><circle cx="92" cy="56" r="1.6" fill="#141414" stroke="none"/><circle cx="99" cy="56" r="1.6" fill="#141414" stroke="none"/><circle cx="80" cy="46" r="2.4" fill="#141414" stroke="none"/><rect x="34" y="76" width="12" height="14" rx="4" style="fill:#FFB27A"/><rect x="66" y="76" width="12" height="14" rx="4" style="fill:#FFB27A"/><path d="M47 33h20" stroke-width="3.6" fill="none"/></svg>';
+const CM_SYNC='<span class="hx-sync"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.5L20 15M20 20v-5h-5"/></svg></span>';
+function cmHero(k,t){
+ let H=v=>hideBalance?'Rp ••••••':rupiah(v),
+ head=`<div class="hx-top"><div>${CME[k]?`<span class="hx-eyebrow">${CME[k]}</span>`:''}<h3>${t}</h3></div><button class="close" type="button" aria-label="Tutup" onclick="closeModal()">${CM_X}</button></div>`,b='';
+ if(k==='tx')b=`<div class="hx-mid"><i class="chip"></i>${CM_NFC}</div><div class="hx-bot"><div class="hx-l"><small>Nominal</small><b id="cma" class="hx-amt">Rp 0</b></div><div class="hx-pill"><b id="cmt"></b><small id="cmc"></small></div></div>`;
+ else if(k==='budget')b=`<div class="hx-big"><small>Total budget per bulan</small><b id="cmtot">Rp 0</b></div><div class="hx-bar" id="cmbar"></div>`;
+ else if(k==='savings')b=`<div class="hx-big"><small>Total target</small><b id="cmtot">Rp 0</b></div>${CM_PIG}`;
+ else if(k==='accs')b=`<div class="hx-big"><small>Total saldo gabungan</small><b>${H(total())}</b></div><div class="hx-fan">${state.accounts.slice(0,3).map((a,i)=>`<i style="background:${accBg(a,i)};--r:${(i-1)*10}deg;--x:${i*20}px;--y:${i===1?9:0}px"></i>`).join('')}</div>`;
+ else if(k==='sync')b=`<div class="hx-big"><small>Total di RizyFlow</small><b id="cmtot">Rp 0</b></div>${CM_SYNC}`;
+ else if(k==='bal')b=`<div class="hx-slot"></div><span class="hx-brand">RizyFlow</span>`;
+ else if(k==='settings'){let n=(state.name||'Rizy');b=`<div class="hx-prof"><span class="hx-av" id="cmav">${esc([...n][0].toUpperCase())}</span><div><b id="cmnm">${esc(n)}</b><small>Member RizyFlow</small></div><em class="hx-th">${esc((THEMES[theme]||[''])[0])}</em></div>`}
+ return `<div class="cm-hero h-${k}"><i class="cm-sheen"></i>${head}${b}</div>`}
+function cmWire(k){let m=document.querySelector('.modal.cm');if(!m)return;
+ const $=s=>m.querySelector(s),all=s=>[...m.querySelectorAll(s)],N=e=>+((e&&e.value||'').replace(/\D/g,''))||0,R=v=>rupiah(v);let up=null;
+ if(k==='tx'){let h=$('.cm-hero');up=()=>{let t=$('#type').value,a=$('#account'),o=a&&a.options[a.selectedIndex],to=$('#toaccount'),o2=to&&to.options[to.selectedIndex];h.dataset.t=m.dataset.t=t;$('#cma').textContent=R(N($('#amount')));$('#cmt').textContent=t==='income'?'Uang masuk':t==='expense'?'Uang keluar':'Transfer';$('#cmc').textContent=o?(t==='transfer'&&o2?o.text+' → '+o2.text:o.text):'';};m.addEventListener('change',up)}
+ else if(k==='budget'){let bar=$('#cmbar'),tot=$('#cmtot');up=()=>{let v=all('[id^=bud-]').map(N),s=v.reduce((a,b)=>a+b,0);tot.textContent=R(s);bar.innerHTML=s?v.map((x,i)=>x?`<i style="flex:${x};background:${CMP[i%CMP.length]}"></i>`:'').join(''):'<i style="flex:1"></i>'}}
+ else if(k==='savings'){let tot=$('#cmtot');up=()=>{tot.textContent=R(all('[id^=sav-]').reduce((a,e)=>a+Math.max(0,Number(e.value)||0),0))}}
+ else if(k==='sync'){let tot=$('#cmtot');up=()=>{tot.textContent=R(all('[id^=ab-]').reduce((a,e)=>a+N(e),0))}}
+ else if(k==='settings'){up=()=>{let u=$('#uname'),n=((u&&u.value)||'Rizy').trim()||'Rizy';$('#cmnm').textContent=n;$('#cmav').textContent=[...n][0].toUpperCase()}}
+ else if(k==='bal'){let s=$('.cm-body .bsum'),slot=$('.hx-slot');if(s&&slot)slot.appendChild(s)}
+ if(up){m.addEventListener('input',up);up()}}
+function cmFit(){let mb=document.querySelector('.mb'),v=window.visualViewport;if(!mb)return;let h=v?v.height:innerHeight,t=v?v.offsetTop:0;mb.style.setProperty('--vvh',h+'px');mb.style.setProperty('--vvt',t+'px');mb.classList.toggle('cm-kb',h<innerHeight*.74)}
+if(window.visualViewport){visualViewport.addEventListener('resize',cmFit);visualViewport.addEventListener('scroll',cmFit)}
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('pkb'))closePk();else if(document.querySelector('.mb:not(.closing)'))closeModal()});
+function modal(title,body,kind){kind=kind||CMK[title]||'plain';document.getElementById('modalroot').innerHTML=`<div class="mb" onclick="if(event.target===this)closeModal()"><div class="modal cm cm-${kind}" role="dialog" aria-modal="true" aria-label="${esc(title)}">${cmHero(kind,title)}<div class="cm-body">${body}</div></div></div>`;document.querySelectorAll('.modal .field,.modal .primary,.modal .secondary,.modal .card').forEach((e,i)=>e.style.setProperty('--i',i));document.documentElement.style.setProperty('--sy',scrollY+'px');document.body.classList.add('mo');cmWire(kind);cmFit();dragSheet()}
 function dragSheet(){let m=document.querySelector('.modal'),g=document.querySelector('.grab');if(!m||!g)return;let mb=m.parentNode,y0=0,dy=0,on=false;g.onpointerdown=e=>{on=true;y0=e.clientY;g.setPointerCapture(e.pointerId);m.style.animation='none';m.style.transition='none';mb.style.transition='none'};g.onpointermove=e=>{if(!on)return;dy=Math.max(0,e.clientY-y0);m.style.transform=`translateY(${dy}px)`;mb.style.setProperty('--bo',Math.max(0,1-dy/360))};g.onpointerup=g.onpointercancel=()=>{if(!on)return;on=false;mb.style.transition='';if(dy>110){closeModal()}else{m.style.transition='transform .6s var(--spring)';m.style.transform='';mb.style.setProperty('--bo',1)}dy=0}}
 function closeModal(){let r=document.getElementById('modalroot'),m=r.firstElementChild;document.body.classList.remove('mo');if(!m)return;let md=m.querySelector('.modal');if(md)md.style.animation='';m.classList.add('closing');setTimeout(()=>{if(m.parentNode===r&&m.classList.contains('closing'))r.innerHTML=''},330)}
 function openTx(type='expense',edit=null){let t=edit||{},typ=t.type||type;let cats=typ==='income'?['Gaji','Bonus','Lainnya']:Object.keys(state.budgets);modal(edit?'Edit transaksi':'Tambah transaksi',`<form id="txform"><div class="field"><label>Jenis transaksi</label><select id="type"><option value="income" ${typ==='income'?'selected':''}>Uang masuk</option><option value="expense" ${typ==='expense'?'selected':''}>Uang keluar</option><option value="transfer" ${typ==='transfer'?'selected':''}>Transfer antar rekening</option></select></div><div class="field"><label>Jumlah (Rp)</label><input id="amount" type="text" inputmode="numeric" autocomplete="off" required placeholder="Contoh: 25.000" value="${t.amount?nf(t.amount):''}" oninput="fmtAmt(this)"><div class="chips">${[10000,20000,50000,100000].map(v=>`<button type="button" onclick="addAmt(${v})">+${nf(v)}</button>`).join('')}</div></div><div class="field" id="catfield"><label>Kategori</label><select id="category">${cats.map(c=>`<option ${t.category===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field"><label id="accountlabel">${typ==='transfer'?'Dari rekening':'Rekening'}</label><select id="account">${state.accounts.map(a=>`<option value="${a.id}" ${t.account===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div><div class="field hidden" id="tofield"><label>Ke rekening</label><select id="toaccount">${state.accounts.map(a=>`<option value="${a.id}" ${t.to===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div><div class="field"><label>Tanggal</label><input id="date" type="date" value="${t.date||new Date().toISOString().slice(0,10)}" required></div><div class="field"><label>Catatan (opsional)</label><input id="note" maxlength="70" placeholder="Misalnya: makan siang" oninput="autoCat(this.value)" value="${esc(t.note||'')}"></div><button class="primary" type="submit">Simpan transaksi</button></form>`);
