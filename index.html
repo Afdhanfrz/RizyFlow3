@@ -277,9 +277,17 @@ body.mo .app{}
 .dc small{font-size:12px;font-weight:700;opacity:.7}.dc .bl{font-size:clamp(24px,7.5vw,32px);font-weight:800;letter-spacing:-1.2px;margin-top:2px}.dc .brand{font-size:12px;font-weight:800;opacity:.55;align-self:flex-end}
 .av-st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.av-st div{background:#fff;border-radius:20px;padding:14px;min-width:0}.av-st small{display:block;font-size:12px;color:var(--muted);font-weight:700}.av-st b{display:block;font-size:16px;font-weight:800;margin-top:5px;word-break:break-word}
 .av-act{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 18px}.av-act button{border:0;background:#fff;border-radius:20px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:800}.av-act .txi{width:40px;height:40px;border-radius:15px}
-.av.bye .av-bg{animation:fadeo .5s .1s both}.av.bye .av-p,.av.bye .av-top{animation:fadeo .2s both}
+.av{transition:background-color var(--bd,.36s) cubic-bezier(.3,0,.2,1)}.av.bye{background-color:transparent!important;pointer-events:none}.av.bye .av-bg{animation:fadeo var(--bd,.36s) cubic-bezier(.3,0,.2,1) both}
 .av-bg{background:color-mix(in srgb,var(--bg) 94%,transparent)}
 .dc{touch-action:none;cursor:grab}.dc:active{cursor:grabbing}
+/* ===== Carousel rekening: kedalaman 3D, kilau, parallax, indikator ===== */
+.accs{position:relative;margin:-8px -16px -2px;padding:14px 16px 14px}
+.accs.fx{overflow:hidden;overflow:clip;scroll-snap-type:none;touch-action:pan-y;overscroll-behavior:auto;-webkit-user-select:none;user-select:none}
+.accs.fx .acc{will-change:translate,rotate;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.adots{contain:layout style;display:flex;justify-content:center;align-items:center;height:18px;margin-top:-4px}
+.adots button{border:0;background:none;padding:6px 3px;display:flex;align-items:center;cursor:pointer}
+.adots i{display:block;width:6px;height:6px;border-radius:99px;opacity:.38;box-shadow:inset 0 0 0 1.5px #1414141f}
+
 .hint{margin:14px 0 0;text-align:center;font-size:11.5px;font-weight:700;color:var(--muted)}.hint:before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:#D5D5CE;margin:0 auto 8px}
 .sw{display:flex;flex-wrap:wrap;gap:10px}.sw button{width:38px;height:38px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1.5px #14141422;transition:transform .45s var(--spring),box-shadow .2s}.sw button.on{box-shadow:inset 0 0 0 1.5px #14141422,0 0 0 3px var(--bg),0 0 0 5.5px var(--ink);transform:scale(1.08)}
 .pv{position:relative;overflow:hidden;aspect-ratio:1.9;border-radius:22px;padding:16px 18px;margin:12px 0 4px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:inset 0 0 0 1.5px #1414141a;transition:background .35s}.pv .chip{position:absolute;top:16px;left:18px;width:38px;height:28px}.pv b{font-size:17px;font-weight:800;min-height:1.2em}.pv small{font-size:13px;font-weight:700;opacity:.7}
@@ -1144,12 +1152,74 @@ document.body.insertAdjacentHTML('beforeend',`<div class="av" id="av" data-id="$
 let v=document.getElementById('av'),c=v.querySelector('.dc');if(navigator.vibrate)navigator.vibrate(8);dragCard(c);if(!el||RM())return;el.style.visibility='hidden';let s=el.getBoundingClientRect(),e=c.getBoundingClientRect();
 c.animate([{transform:fly(s,e),borderRadius:'28px'},{transform:'none',borderRadius:'26px'}],{duration:SP1.d,easing:SP1.e});
 c.animate([{boxShadow:'0 4px 10px -6px #14141433'},{boxShadow:'0 26px 44px -20px #14141466'}],{duration:700,easing:'ease-out'});c.classList.add('shine');
-[...el.parentNode.children].forEach(x=>{if(x===el)return;x._d=x.getBoundingClientRect().left<s.left?-1:1;x._a=x.animate([{transform:'none',opacity:1},{transform:`translateX(${x._d*80}px) scale(.88)`,opacity:0}],{duration:SP2.d,easing:SP2.e,fill:'forwards'})});
+[...el.parentNode.children].forEach(x=>{if(x===el||!x.classList.contains('acc'))return;x._d=x.getBoundingClientRect().left<s.left?-1:1;x._a=x.animate([{transform:'none',opacity:1},{transform:`translateX(${x._d*80}px) scale(.88)`,opacity:0}],{duration:SP2.d,easing:SP2.e,fill:'forwards'})});
 [...v.querySelectorAll('.av-p>*,.av-top')].forEach((x,i)=>x.animate([{transform:'translateY(56px) scale(.96)',opacity:0},{transform:'none',opacity:1}],{duration:SP1.d,easing:SP1.e,delay:120+i*60,fill:'backwards'}))}
+/* ===== Carousel rekening: efek geser ===== */
+function accDots(){return state.accounts.length>1?`<div class="adots" role="tablist">${state.accounts.map((a,i)=>`<button type="button" aria-label="${esc(a.name)}" onclick="accGo(${i})"><i style="background:${accBg(a,i)}"></i></button>`).join('')}</div>`:''}
+function accGo(i){let r=document.querySelector('.accs');if(r&&r._go)r._go(i)}
+/* Mesin geser rekening: fisika sendiri (drag + inersia + pegas + karet), semua dihitung di satu rAF supaya sinkron */
+function accFx(){let r=document.querySelector('.accs');if(!r||r._fx)return;
+const all=[...r.querySelectorAll('.acc')],cs=all.filter(c=>!c.classList.contains('add')),N=cs.length;if(!N)return;r._fx=1;
+const clamp=(a,b,c)=>Math.max(a,Math.min(b,c)),rm=RM(),dots=[...document.querySelectorAll('.adots i')];
+r.classList.add('fx');r.addEventListener('scroll',()=>{if(r.scrollLeft)r.scrollLeft=0});
+const K=240,C=2*Math.sqrt(K)*.82;
+let mx=0,snA=[],sn=[],sp=1,pos=0,vel=0,T=0,dtg=0,mode='free',raf=0,last=0,vc=0,ppos=0,zd=0,ptr=null,wt=0;
+const F=cs.map(()=>({xi:0,vx:0}));
+const measure=()=>{let L=all[all.length-1];mx=Math.max(0,L.offsetLeft+L.offsetWidth+16-r.clientWidth);snA=all.map(c=>clamp(c.offsetLeft-16,0,mx));sn=snA.slice(0,N);sp=N>1?(cs[1].offsetLeft-cs[0].offsetLeft)||1:(cs[0].offsetWidth+12);r._sn=sn;pos=Math.min(pos,mx);if(mode==='free')T=clamp(T,0,mx)};
+const near=p=>{let k=0,d=1e9;snA.forEach((q,i)=>{let e=Math.abs(p-q);if(e<d){d=e;k=i}});return k};
+const rub=(d,w)=>w*(1-1/(d*.55/w+1));
+const wr=(el,k,v)=>{if(el[k]!==v){el[k]=v;return 1}};
+const put=(el,prop,v)=>{if(el._p===undefined)el._p={};if(el._p[prop]!==v){el._p[prop]=v;el.style[prop]=v}};
+const settle=v=>{let i0=ptr?ptr.i0:near(pos),i=near(clamp(pos+v*.2,0,mx));if(Math.abs(v)>180&&i===near(pos)){i=clamp(i+(v>0?1:-1),0,snA.length-1)}i=clamp(i,i0-2,i0+2);i=clamp(i,0,snA.length-1);T=snA[i];if(pos<0||pos>mx)T=clamp(pos,0,mx);mode='free';vel=v;if(rm){pos=T;vel=0}kick()};
+const step=t=>{raf=0;if(!r.isConnected)return;let dt=clamp((t-last)/1000,.001,.05);last=t;
+ const ov=!!document.getElementById('av'),off=rm||ov;
+ if(mode==='drag'){let d=dtg-pos;pos+=d*(1-Math.exp(-dt/.026));if(Math.abs(dtg-pos)<.05)pos=dtg}
+ if(mode==='free'){let n=Math.max(1,Math.ceil(dt*240)),h=dt/n;for(let j=0;j<n;j++){vel+=((T-pos)*K-vel*C)*h;pos+=vel*h}if(Math.abs(T-pos)<.04&&Math.abs(vel)<.6){pos=T;vel=0}}
+ vc+=(((pos-ppos)/dt)/sp-vc)*Math.min(1,dt*16);ppos=pos;
+ if(Math.abs(vc)<.002)vc=0;
+ let x=pos/sp,sgs=clamp(vc/2,-1,1),ni=0,dn=1e9;snA.forEach((q,i)=>{let e=Math.abs(pos-q);if(e<dn){dn=e;ni=i}});
+ let ns=pos-snA[ni],m=Math.sin(Math.PI*Math.min(1,dn/sp)),lag=0,vmax=0,Lm=.4*sp,sc=1-.035*Math.min(1,Math.abs(vc)/6);
+ if(!off){let n=Math.max(1,Math.ceil(dt*120)),h=dt/n;F.forEach((f,i)=>{let k=clamp(230+sgs*70*(i-x-.5),120,340),cc=Math.sqrt(k);for(let j=0;j<n;j++){f.vx+=((x-f.xi)*k-f.vx*cc)*h;f.xi+=f.vx*h}lag=Math.max(lag,Math.abs(x-f.xi)*sp);vmax=Math.max(vmax,Math.abs(f.vx))})}
+ else F.forEach(f=>{f.xi=x;f.vx=0});
+ let busy=mode!=='free'||Math.abs(dtg-pos)>.05&&mode==='drag'||Math.abs(vel)>.6||Math.abs(T-pos)>.04||lag>.05||vmax>.01;
+ const base=(-pos).toFixed(2)+'px 0';
+ all.forEach(c=>{if(c.classList.contains('add'))put(c,'translate',base)});
+ cs.forEach((c,i)=>{
+  if(!busy||off){put(c,'translate',base);put(c,'rotate','');return}
+  let o=Lm*Math.tanh((x-F[i].xi)*sp/Lm);
+  put(c,'translate',(o-pos).toFixed(2)+'px 0');put(c,'rotate',(clamp(o/sp,-.5,.5)*7).toFixed(2)+'deg')});
+ if(dots.length){let f=0;for(let j=0;j<sn.length-1;j++){if(pos>=sn[j+1]-.5)f=j+1;else{let d=sn[j+1]-sn[j];f=j+(d>0?(pos-sn[j])/d:0);break}}
+  dots.forEach((d,j)=>{let q=Math.max(0,1-Math.abs(f-j)),w=(6+16*q).toFixed(1),op=(.38+.62*q).toFixed(2);put(d,'width',w+'px');put(d,'opacity',op)})}
+ if(busy){raf=requestAnimationFrame(step)}else{vc=0}};
+const kick=()=>{if(!raf){last=performance.now();ppos=pos;raf=requestAnimationFrame(step)}};
+r._go=i=>{if(document.getElementById('av'))return;i=clamp(i,0,snA.length-1);T=snA[i];mode='free';if(rm){pos=T;vel=0}kick()};
+/* sentuhan / mouse */
+r.addEventListener('pointerdown',e=>{if(document.getElementById('av')||ptr||(e.pointerType==='mouse'&&e.button!==0))return;
+ ptr={id:e.pointerId,x0:e.clientX,y0:e.clientY,p0:pos,i0:near(pos),on:0,s:[[e.timeStamp,e.clientX]]};if(mode==='free'&&(Math.abs(vel)>1||Math.abs(T-pos)>.5)){mode='hold';vel=0}});
+r.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!==ptr.id)return;let dx=e.clientX-ptr.x0,dy=e.clientY-ptr.y0;
+ if(!ptr.on){if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)*1.1){ptr.on=1;ptr.x0=e.clientX;ptr.p0=pos;dtg=pos;mode='drag';try{r.setPointerCapture(e.pointerId)}catch{}dx=0}else return}
+ let raw=ptr.p0-dx,w=r.clientWidth;dtg=raw<0?-rub(-raw,w):raw>mx?mx+rub(raw-mx,w):raw;
+ ptr.s.push([e.timeStamp,e.clientX]);while(ptr.s.length>2&&e.timeStamp-ptr.s[0][0]>100)ptr.s.shift();kick()});
+const up=e=>{if(!ptr||(e&&e.pointerId!==ptr.id))return;let p=ptr;ptr=null;
+ if(p.on){r._dg=performance.now();let s=p.s,v=0;if(s.length>1){let a=s[0],b=s[s.length-1],dt=(b[0]-a[0])/1000;if(dt>.008&&(e?e.timeStamp:b[0])-b[0]<80)v=-(b[1]-a[1])/dt}v=clamp(v,-3500,3500);ptr=p;settle(v);ptr=null}
+ else if(mode==='hold'){settle(0)}};
+r.addEventListener('pointerup',up);r.addEventListener('pointercancel',up);
+r.addEventListener('click',e=>{if(r._dg&&performance.now()-r._dg<300){e.stopPropagation();e.preventDefault()}},true);
+r.addEventListener('wheel',e=>{if(document.getElementById('av')||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();mode='wheel';vel=0;pos=clamp(pos+e.deltaX,0,mx);clearTimeout(wt);wt=setTimeout(()=>{if(mode==='wheel')settle(0)},120);kick()},{passive:false});
+r.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;let i=near(T);r._go(i+(e.key==='ArrowRight'?1:-1));e.preventDefault()});
+r.addEventListener('focusin',e=>{let c=e.target.closest&&e.target.closest('.acc');if(!c||ptr)return;let a=c.getBoundingClientRect(),b=r.getBoundingClientRect();if(a.left<b.left+4||a.right>b.right-4)r._go(all.indexOf(c))});
+measure();T=pos=0;ppos=0;kick();
+r._rs=()=>{if(!r.isConnected)return;measure();kick()};window._accRs=()=>r._rs();
+if(!window._accRsB){window._accRsB=1;addEventListener('resize',()=>window._accRs&&window._accRs())}}
 function closeAcc(fast){let v=document.getElementById('av');if(!v||v._c)return;v._c=1;let src=document.querySelector(`.acc[data-id="${v.dataset.id}"]`),c=v.querySelector('.dc'),mo=fast||RM()||!src,done=()=>{v.remove();if(src)src.style.visibility=''};
-document.querySelectorAll('.accs .acc').forEach(x=>{if(!x._a)return;x._a.cancel();x._a=null;if(!mo)x.animate([{transform:`translateX(${x._d*80}px) scale(.88)`,opacity:0},{transform:'none',opacity:1}],{duration:SP1.d,easing:SP1.e,delay:90})});
-if(mo)return done();v.classList.add('bye');let t=c.style.transform||'none';c.style.transform='';let e=c.getBoundingClientRect(),s=src.getBoundingClientRect();
-c.animate([{transform:t},{transform:fly(s,e),borderRadius:'28px',boxShadow:'0 4px 10px -6px #14141400'}],{duration:SP2.d,easing:SP2.e,fill:'forwards'}).onfinish=done}
+document.querySelectorAll('.accs .acc').forEach(x=>{if(!x._a)return;x._a.cancel();x._a=null;if(!mo)x.animate([{transform:`translateX(${x._d*80}px) scale(.88)`,opacity:0},{transform:'none',opacity:1}],{duration:SP1.d,easing:SP1.e,delay:Math.round(SP2.d*.3),fill:'backwards'})});
+if(mo)return done();let D=SP2.d,t=c.style.transform||'none';c.getAnimations().forEach(a=>a.finish());c.style.transform='';let e=c.getBoundingClientRect(),s=src.getBoundingClientRect();
+v.style.setProperty('--bd',Math.round(D*.9)+'ms');v.classList.add('bye');
+/* isi layar menyusut turun berurutan (kebalikan saat dibuka) */
+[...v.querySelectorAll('.av-p>*,.av-top')].reverse().forEach((x,i)=>x.animate([{transform:'none',opacity:1},{transform:'translateY(36px) scale(.97)',opacity:0}],{duration:Math.round(D*.6),easing:'cubic-bezier(.4,0,1,1)',delay:i*28,fill:'forwards'}));
+/* kartu terbang ke slot asal, lalu memudar mulus ke kartu aslinya (tanpa pop) */
+src.animate([{opacity:0},{opacity:1}],{duration:Math.round(D*.4),delay:Math.round(D*.6),easing:'ease-out',fill:'backwards'});src.style.visibility='';
+c.animate([{transform:t,opacity:1,borderRadius:'26px'},{offset:.7,opacity:1},{transform:fly(s,e),opacity:0,borderRadius:'28px',boxShadow:'0 4px 10px -6px #14141400'}],{duration:D,easing:SP2.e,fill:'forwards'}).onfinish=done}
 function dragCard(c){let y0=0,dy=0,on=0,p=c.closest('.av').querySelector('.av-p');c.onpointerdown=e=>{on=1;y0=e.clientY;dy=0;c.getAnimations().forEach(a=>a.finish());c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!on)return;dy=e.clientY-y0;let d=dy>0?dy:dy/5;c.style.transform=`translateY(${d*.75}px) rotate(${d*.015}deg) scale(${1-Math.min(Math.abs(d),300)/2200})`;p.style.opacity=Math.max(.15,1-d/240)};c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=0;if(dy>90)return closeAcc();let t=c.style.transform;c.style.transform='';p.style.opacity='';if(t)c.animate([{transform:t},{transform:'none'}],{duration:SP1.d,easing:SP1.e})}}
 function accAct(t,id){closeAcc(1);openTx(t);let s=document.getElementById('account');if(s){s.value=id;s.dispatchEvent(new Event('change'))}}
 function accAll(id){let a=state.accounts.find(x=>x.id===id);closeAcc(1);txf='';txt='';txq=a?a.name:'';if(current==='transactions')render();else go('transactions')}
@@ -1270,7 +1340,7 @@ function fmt(v){return v>=1e6?(v/1e6).toFixed(1).replace('.0','')+(lang==='en'?'
 function barTap(el){document.querySelectorAll('.col.sel').forEach(c=>c!==el&&c.classList.remove('sel'));el.classList.toggle('sel');let b=el.querySelector('.bw i');if(b&&!RM())b.animate([{transform:'scale(1,1)'},{transform:'scale(.9,1.14)'},{transform:'scale(1.06,.95)'},{transform:'scale(1,1)'}],{duration:560,easing:'cubic-bezier(.34,1.56,.64,1)'})}
 function topbar(){return `<div class="bar"><div class="mark">rizyflow<i></i></div><div class="btns"><button class="rbtn eye" aria-label="${hideBalance?'Tampilkan saldo':'Sembunyikan saldo'}" onclick="hideBalance=!hideBalance;pulse=1;render()">${icon(hideBalance?'eyeoff':'eye')}</button><button class="rbtn" aria-label="Pengaturan" onclick="openSettings()">${icon('settings')}</button></div></div>`}
 function pageHero(t,s){return `<div class="head">${topbar()}<h1 class="title-hero">${spl(t)}</h1><div class="sub2">${s}</div></div>`}
-function render(){let h={home,transactions,budget,reports}[current](),anim=current!==shown,mo=RM();shown=current;document.getElementById('view').innerHTML=`<div class="page${anim?(dir<0?' anim back':' anim'):''}">${h}</div>`;syncNav();if(io)io.disconnect();let q=x=>[...document.querySelectorAll(x)],obs=[],pk=(sel,c)=>q(sel).forEach(e=>{e.classList.add(c);obs.push(e)});
+function render(){let h={home,transactions,budget,reports}[current](),anim=current!==shown,mo=RM();shown=current;document.getElementById('view').innerHTML=`<div class="page${anim?(dir<0?' anim back':' anim'):''}">${h}</div>`;syncNav();accFx();if(io)io.disconnect();let q=x=>[...document.querySelectorAll(x)],obs=[],pk=(sel,c)=>q(sel).forEach(e=>{e.classList.add(c);obs.push(e)});
  if(anim&&!mo){pk('.page .head,.page .wrap>section','rv');pk('.page .tx,.page .cat,.page .row','rv2');pk('.page .track,.page .chart,.page .quick,.page .accs,.page .insight','gate')}
  q('[data-n]').forEach((el,i)=>{let k=current+':'+i,to=+el.dataset.n,f=FM[el.dataset.f||'rp'],from=(anim||(pulse&&el.dataset.m))?0:(k in pv?pv[k]:to);pv[k]=to;el._from=from;if(from===to||mo){el.innerHTML=f(to);return}el.innerHTML=f(from);if(anim)obs.push(el);else tween(el,from,to)});
  q('.track span,.bw i').forEach((el,i)=>{let p=el.parentNode.classList.contains('track')?'width':'height',v=parseFloat(el.style[p])||0,k=current+'|'+i;if(!anim&&!mo&&k in pw&&pw[k]!==v)el.animate([{[p]:pw[k]+'%'},{[p]:v+'%'}],{duration:900,easing:'cubic-bezier(.22,1.2,.36,1)'});pw[k]=v});
@@ -1292,7 +1362,7 @@ function home(){
  <div class="wrap" style="margin-top:20px"><section class="bal" role="button" tabindex="0" onclick="openBal()" onkeydown="if(event.key==='Enter')openBal()"><span class="bhint">Rincian ›</span><div class="lbl">Total saldo gabungan</div><div class="big" id="bal"${D(total(),'m',1)}>${hideBalance?'<span class="cur">Rp</span>••••••••':money(total())}</div><div class="sub2">${esc(state.accounts.filter(a=>MAIN.includes(a.id)).map(a=>a.name).join(' + '))}${state.accounts.length>2?`<span> + ${state.accounts.length-2} lainnya</span>`:''}<span class="mnl" role="button" tabindex="0" onclick="event.stopPropagation();openSync()" onkeydown="if(event.key==='Enter'){event.stopPropagation();openSync()}"> · tercatat manual ›</span></div>
  <div class="flow"><div class="fchip" role="button" tabindex="0" onclick="event.stopPropagation();filterTx('income')"><small>${icon('in')}Masuk bulan ini</small><b${D(inc,'rp',1)}>${H(rupiah(inc))}</b></div><div class="fchip" role="button" tabindex="0" onclick="event.stopPropagation();filterTx('expense')"><small>${icon('out')}Keluar bulan ini</small><b${D(spent,'rp',1)}>${H(rupiah(spent))}</b></div></div></section>
  ${quickAdd()}<section class="sec"><div class="sh"><h3>Aksi cepat</h3></div><div class="quick"><button class="q" onclick="openTx('income',null,this)"><span class="t0">${icon('qin')}</span>Masuk</button><button class="q" onclick="openTx('expense',null,this)"><span class="t1">${icon('qout')}</span>Keluar</button><button class="q" onclick="openTx('transfer',null,this)"><span class="t2">${icon('transfer')}</span>Transfer</button><button class="q" onclick="editAccounts()"><span class="t3">${icon('qwallet')}</span>Saldo</button></div></section>
- <section class="sec"><div class="sh"><h3>Markas uangmu</h3><button class="link" onclick="editAccounts()">Kelola</button></div><div class="accs">${state.accounts.map((a,i)=>`<div class="acc a${i<2?i:2+i%2}" style="background:${accBg(a,i)}" data-id="${a.id}" role="button" tabindex="0" onclick="openAcc('${a.id}',this)" onkeydown="if(event.key==='Enter')openAcc('${a.id}',this)"><div class="t"><i>${icon('card')}</i>${esc(a.name)}</div><div><small>Saldo tersedia</small><b${D(a.balance,'rp',1)}>${H(rupiah(a.balance))}</b></div></div>`).join('')}<button class="acc add" onclick="addAccModal()"><span>＋</span>Tambah rekening</button></div></section>
+ <section class="sec"><div class="sh"><h3>Markas uangmu</h3><button class="link" onclick="editAccounts()">Kelola</button></div><div class="accs">${state.accounts.map((a,i)=>`<div class="acc a${i<2?i:2+i%2}" style="background:${accBg(a,i)}" data-id="${a.id}" role="button" tabindex="0" onclick="openAcc('${a.id}',this)" onkeydown="if(event.key==='Enter')openAcc('${a.id}',this)"><div class="t"><i>${icon('card')}</i>${esc(a.name)}</div><div><small>Saldo tersedia</small><b${D(a.balance,'rp',1)}>${H(rupiah(a.balance))}</b></div></div>`).join('')}<button class="acc add" onclick="addAccModal()"><span>＋</span>Tambah rekening</button></div>${accDots()}</section>
  <section class="sec"><div class="sh"><h3>Budget bulan ini</h3><button class="link" onclick="go('budget')">Detail</button></div><div class="card"><div class="brow"><b${D(pct,'pct')}>${Math.round(pct)}% terpakai</b><span>dari ${rupiah(limit)}</span></div><div class="track${pct>=100?' over':pct>=80?' warn':''}"><span style="width:${pct}%;background:${pct>=100?'var(--neg)':pct>=80?'var(--orange)':'var(--teal)'}"></span></div><div class="stat2"><div><small>Pengeluaran</small><b${D(spent)}>${rupiah(spent)}</b></div><div><small>Sisa budget</small><b${D(remaining)}>${rupiah(remaining)}</b></div></div></div>
  <div class="card" style="margin-top:12px"><div class="brow"><b>7 hari terakhir</b><span>${rupiah(weekTotal())}</span></div>${chart()}</div>
  <div class="insight" role="button" tabindex="0" onclick="insightGo()" onkeydown="if(event.key==='Enter')insightGo()"><span class="ic">${icon('spark')}</span><div><b>Smart Spending Insight</b><p>${insight}</p><em class="igo">${insightCat?'Lihat transaksinya ›':'Buka budget ›'}</em></div></div></section>
